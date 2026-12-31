@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "FoodHealth Scanner",
+    "slug": "foodhealth-scanner",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/foodhealth/icon.png",
+    "scheme": "foodhealth",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.foodhealth.scanner",
+      "infoPlist": {
+        "NSCameraUsageDescription": "FoodHealth Scanner needs camera access to photograph ingredient lists for AI analysis.",
+        "NSPhotoLibraryUsageDescription": "FoodHealth Scanner needs photo library access to upload ingredient list images for AI analysis."
+      }
+    },
+    "android": {
+      "allowBackup": false,
+      "package": "com.foodhealth.scanner",
+      "adaptiveIcon": {
+        "backgroundColor": "#103E36",
+        "foregroundImage": "./assets/foodhealth/foreground.png",
+        "monochromeImage": "./assets/foodhealth/monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/foodhealth/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FoodHealth Scanner needs camera access to photograph ingredient lists.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FoodHealth Scanner needs photo library access to upload ingredient list images.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#103E36",
+          "image": "./assets/foodhealth/splash.png",
+          "imageWidth": 164,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-image",
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "foodhealth-query-decode",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "upstream-decode-uri-component": "npm:decode-uri-component@0.5.1"
+  }
+}

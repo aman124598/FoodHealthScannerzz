@@ -1,0 +1,9 @@
+{
+  "name": "foodhealth-metro-image-size",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.cjs",
+  "dependencies": {
+    "upstream-image-size": "npm:image-size@2.4.0"
+  }
+}
