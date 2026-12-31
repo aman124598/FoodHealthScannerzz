@@ -1,61 +1,128 @@
-# FoodHealth Scanner
+<p align="center">
+  <img src="assets/foodhealth/icon.png" width="80" alt="FoodHealth Scanner logo">
+</p>
 
-Expo SDK 57 mobile app for Android and iOS. Photograph a packaged food ingredient list or select an image from your library. Google Gemini 3.5 Flash-Lite processes the photo. Ratings and nutrient values are AI estimates. Verify the actual package for allergens and nutritional information.
+<h1 align="center">FoodHealth Scanner</h1>
 
-## Run locally
+<p align="center">
+  Photograph a food label, compare nutrition per serving and per 100 g, and reopen saved reports offline.
+</p>
 
-Use Node 24 or newer. From the project directory run
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#android-apk">Android APK</a> ·
+  <a href="#privacy-and-storage">Privacy</a> ·
+  <a href="#development">Development</a>
+</p>
 
-    npm ci
-    npm start
+| 1 · Start a scan | 2 · Check the label | 3 · Compare nutrients |
+| :---: | :---: | :---: |
+| ![Home screen with camera and photo library options](docs/screenshots/home.png) | ![Photo preview of a sample almond granola label](docs/screenshots/preview.png) | ![Report showing 190 kcal, 6 g protein, 24 g carbs and 8 g fat per serving](docs/screenshots/report.png) |
 
-Open the project in a compatible Expo Go client or development build. In Settings, open Google AI Studio, create a personal Gemini API key, paste it into the key field and tap Save API Key. Go back and scan a clear, well-lit label. The first real scan checks whether the key has access and quota.
+*Screenshots from the Expo web app at phone width. The granola label is an example and the Gemini response was simulated.*
 
-Native keys are kept in Expo SecureStore. Older SQLite keys migrate on first use. In Settings, use Replace key or Remove saved key. Removing a key leaves scan history intact. Clear history separately to remove reports, local matches and saved scan photos.
+## Reading a report
 
-## Privacy and dependency maintenance
+FoodHealth uses Google Gemini 3.5 Flash-Lite to read the nutrition panel and ingredient list. Reports include the nutrients visible in the photo, ingredient notes, allergen information and an AI-generated rating.
 
-On web, use HTTPS or localhost. Session storage is the default. Remember on this browser persists a key in local storage. Scripts running on the same origin can read either store. Use a dedicated origin for this app and keep keys off shared devices. For a publicly distributed service with a shared provider key, put Gemini calls behind an authenticated server. Never bundle the key in the app. Revoke exposed keys in Google AI Studio.
+In the example above, a **40 g serving** contains **190 kcal**. Tap **Per 100 g** to see **475 kcal** and compare the granola with another product on the same basis.
 
-Scan history and photos use app-local storage and are not encrypted by SecureStore. Android automatic backup is disabled in the app configuration. Never rely on a backup to restore your scan library.
+- **Energy** appears in Calories (kcal). The report keeps printed kJ values and marks conversions when only kJ is available. It calculates kcal by dividing kJ by 4.184.
+- **Protein, carbohydrates and fat** appear in grams. The bar shows their proportions by weight. Salt and sodium remain separate entries.
+- **Serving sizes** follow the printed label. Include the column headings and units in the photo so the app can distinguish each serving basis.
 
-Keep the compat folder alongside package.json and package-lock.json in Git and EAS. The two local packages adapt patched upstream dependencies to the APIs used by SDK 57. Metro needs a synchronous image reader that accepts file paths and bytes. The router's query parser needs a callable CommonJS decoder. Revisit the overrides when upgrading Expo. After dependency updates, run npm ci, npm audit and the checks below.
+> **Check the package before relying on a report**, especially for allergens. AI can misread ingredients, numbers and units.
 
-## Installable Android APK
+## Quick start
 
-Run these commands from the folder containing eas.json using your Expo account.
+Use Node.js 24 or newer. From the repository root, run
 
-    eas login
-    eas build --platform android --profile preview
+```sh
+npm ci
+npm start
+```
 
-The preview profile builds a standalone APK for internal distribution. On the first build, follow the EAS prompts to link the project and choose Android signing credentials. If updating an existing installed app, keep its original signing key. The production profile targets the Play Store and produces an Android App Bundle.
+Open the project in a compatible Expo Go client or development build. For a browser session, use `npm run web` on localhost.
 
-Install the APK from your EAS build page. Enter your personal Gemini key in the app's Settings. Browser keys and scan history are separate from Android storage. Camera access is optional when using the system photo picker. If Android blocks camera access, use Open settings in the scanner and return to the app.
+1. Create a personal Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Open **Settings**, paste the key and tap **Save API Key**. The first new analysis checks access and quota.
+3. Tap **Scan a label** to use the camera or **Choose a photo** to upload an image. The photo picker works without camera permission.
+4. For the best result, capture the full ingredients list, nutrition panel and barcode in sharp focus. On the camera preview, tap **Analyze photo**.
 
-The Android launcher artwork, monochrome icon, splash mark and SVG source live in assets/foodhealth. Native photo processing limits the longest edge to 1600 pixels and retries large JPEGs at 1280 pixels. A failed local save can be retried on the same screen without sending the photo to Gemini again.
+## Repeat scans
 
-## Checks
+FoodHealth indexes the processed photo and any readable EAN or UPC on your device. The library grows as you scan. This does not train Gemini.
 
-    npx tsc --noEmit
-    npx eslint src --quiet
-    node scripts/check-scan.cjs
-    npm run check:android
-    npm run check:security
-    npx expo export --platform ios --platform android
+| What the scanner finds | What happens | Gemini request |
+| --- | --- | --- |
+| Identical processed photo | Opens the saved report | No |
+| Different photo with a matching barcode | Offers the saved report or a fresh analysis | Only if you choose a fresh analysis |
+| New photo without a matching barcode | Analyzes the label online | Yes |
 
-The scan tests use mock Gemini responses and in-memory SQLite. The Android checks simulate permission denial, recovery, camera and gallery capture, image resizing, barcode lookup and retry after a storage failure. They do not exercise real hardware. For web, run npm run web. Use localhost or HTTPS and serve the isolation headers from metro.config.js. Each analysis request has a 90-second timeout. Cancel stops the client request. Retrying a failed analysis sends the photo again.
+If the recipe or packaging has changed, choose a fresh analysis. Older saved photos are indexed gradually on the home screen. Deleting a report removes its match.
 
+## Android APK
 
-## Web routing
+With [EAS CLI](https://docs.expo.dev/build/setup/) installed, run these commands from the directory containing [eas.json](eas.json).
 
-Keep web.output set to single in app.json. This avoids server-side rendering of the SQLite worker during development on Windows. When hosting the web export, serve index.html for application routes such as /settings while preserving static files, worker scripts and WebAssembly assets. Restart Expo after changing app.json.
+```sh
+eas login
+eas build --platform android --profile preview
+```
 
-Browser keys belong to the exact origin (including port) and profile. The default lasts for the tab session. To keep a key after closing the tab, enable Remember on this browser before saving on a private device. A saved key is not validated until the first scan.
+Follow the prompts to link the Expo project and configure signing credentials. Keep the original signing key when updating an installed app.
 
-## Local product matching and units
+- **Preview** produces a standalone APK. Download it from the EAS build page, install it and save your personal Gemini key in **Settings**.
+- **Production** produces an Android App Bundle for Google Play. Use `--profile production` for that build.
 
-The scanner indexes the processed JPEG and any readable EAN or UPC locally. Exact photo matches reopen the saved result without sending the image. A different photo with the same barcode offers the saved result or a new Gemini analysis. Capture the barcode with the label when possible. If a code is missing or unreadable, a different photo needs a fresh scan. Check package changes, dates and allergens before relying on an old report.
+## Privacy and storage
 
-Existing saved photos are indexed gradually on the home screen. Deleting a report removes its lookup entry. Clearing history also removes all matches. Records stay on this device and browser origin. This does not train Gemini.
+New analyses send the selected photo to Google Gemini. Your history stays on the device or browser where you scanned it. Browser data does not transfer to an installed APK.
 
-Food energy is displayed as Calories (kcal), with kJ retained in nutrition facts. If only kJ is available, the app divides by 4.184 and labels the conversion. Printed serving bases are kept separate. Macros use grams. Unambiguous mass conversions preserve printed daily percentages. Salt and sodium are separate. AI transcription can still be incorrect.
+| Data | Where it lives | How to remove it |
+| --- | --- | --- |
+| Android and iOS API key | Expo SecureStore. Older SQLite keys migrate on first use. | **Settings → Remove saved key** |
+| Browser API key | Tab session by default. **Remember on this browser** uses local storage. | **Settings → Remove saved key** |
+| Reports, photos and matches | Local app storage, outside SecureStore. Android automatic backup is disabled. | **Clear history** |
+
+Removing a key leaves history intact. Scripts on the same web origin can read browser keys. Use a dedicated origin and avoid saving keys on shared devices. Revoke exposed keys in Google AI Studio. If deploying with a shared provider key, put requests behind an authenticated backend and keep the key out of the app bundle.
+
+## Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| Key missing after reopening the browser | Use the same browser profile, host and port. On a private device, enable **Remember on this browser** before saving. |
+| Camera access denied on Android | Tap **Open settings** in the scanner to restore permission, or select a photo from the gallery. |
+| Analysis times out | Requests time out after 90 seconds. Check connectivity and retry. Retrying analysis sends the photo again. |
+| Report could not be saved | Retry the local save on the same screen to avoid another Gemini request. |
+
+## Development
+
+Built with Expo SDK 57, React Native, TypeScript, Expo Router and SQLite.
+
+```sh
+npx tsc --noEmit
+npx eslint src --quiet
+npm run check:scan
+npm run check:android
+npm run check:security
+npm audit
+npx expo export --platform ios --platform android
+```
+
+Scan tests use simulated Gemini responses and in-memory SQLite. Android checks simulate permission recovery, camera and gallery input, resizing, barcode lookup and save retries. They do not exercise device hardware.
+
+### Web hosting
+
+Serve over HTTPS or localhost. Keep `web.output` set to `single` in [app.json](app.json) to avoid server rendering the SQLite worker on Windows. Restart Expo after configuration changes. Route app paths such as `/settings` to `index.html`, while serving static files, worker scripts and WebAssembly assets directly.
+
+Use the same isolation headers as [metro.config.js](metro.config.js) for SQLite.
+
+```http
+Cross-Origin-Embedder-Policy: credentialless
+Cross-Origin-Opener-Policy: same-origin
+```
+
+### Dependency updates
+
+Keep [compat](compat/) alongside the package manifest and lockfile in Git and EAS builds. Its adapters provide Metro’s synchronous image reader and Expo Router’s CommonJS query decoder. Revisit the overrides when upgrading Expo, then run `npm ci` and the checks above.
