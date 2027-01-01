@@ -24,7 +24,8 @@ import {
   NutritionPanel,
   ScanRecord,
 } from '@/constants/Types';
-import { getNovaLabel, getRatingLabel } from '@/constants/Colors';
+import { getNovaLabel } from '@/constants/Colors';
+import { HealthRating } from './HealthRating';
 import { MethodologyModal } from './MethodologyModal';
 
 import {
@@ -297,6 +298,7 @@ function ReportBody({ id, expanded }: { id: string; expanded: boolean }) {
           </Text>
         </View>
       </View>
+      <HealthRating key={scan.id} score={r.rating} summary={r.summary} onDetails={() => setMethod(true)} />
       {panels.length > 1 && (
         <View style={[s.row, { flexWrap: 'wrap' }]}>
           {panels.map((p, i) => (
@@ -403,28 +405,8 @@ function ReportBody({ id, expanded }: { id: string; expanded: boolean }) {
           )}
         </View>
         <View style={[s.column, wide && { flex: 1 }]}>
-          <View style={card}>
-            <View style={s.row}>
-              <View style={s.score}>
-                <Text style={s.rating}>
-                  {r.rating}
-                  <Text style={s.outOf}>/5</Text>
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[s.heading, ink]}>
-                  {getRatingLabel(r.rating).label}
-                </Text>
-                <Button hitSlop={8} onPress={() => setMethod(true)}>
-                  <Text style={[s.caption, muted]}>
-                    AI rating · How it works
-                  </Text>
-                </Button>
-              </View>
-            </View>
-            <Text selectable style={[s.body, ink, { marginVertical: 15 }]}>
-              {r.summary}
-            </Text>
+          {points.length > 0 && <View style={card}>
+            <Text style={[s.heading, ink]}>Highlights</Text>
             {points.map(({ text, good }, i) => (
               <View
                 key={i}
@@ -441,7 +423,7 @@ function ReportBody({ id, expanded }: { id: string; expanded: boolean }) {
                 <Text style={[s.body, muted, { flex: 1 }]}>{text}</Text>
               </View>
             ))}
-          </View>
+          </View>}
           <View style={card}>
             <Text style={[s.heading, ink]}>
               Ingredients
@@ -622,14 +604,6 @@ const s = StyleSheet.create({
     textAlign: 'right',
     fontVariant: ['tabular-nums'],
   },
-  score: {
-    backgroundColor: '#D6F5DF',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 18,
-  },
-  rating: { fontSize: 26, fontFamily: 'Bold', color: '#103E36' },
-  outOf: { fontSize: 15 },
   ingredient: {
     paddingVertical: 14,
     borderTopWidth: StyleSheet.hairlineWidth,

@@ -87,7 +87,7 @@ export function MethodologyModal({ visible, onClose }: MethodologyModalProps) {
             </View>
 
             <Text style={[styles.disclaimer, { color: colors.textTertiary }]}>
-              Powered by Gemini 3.5 Flash-Lite via Google Gemini API. All analysis is done in real-time on each scan.
+              Gemini estimates the rating from the label. Saved reports keep the original rating. Check the package for ingredient changes and allergens.
             </Text>
 
             <TouchableOpacity
